@@ -14,6 +14,17 @@ Google OAuth2 `POST /token` requires all three values in the request body (not p
 
 If any are missing, emit `raw_secret` credential cards (`YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN`) and never print secrets or tokens.
 
+### Generating `YT_REFRESH_TOKEN` for Any Channel
+If the user already has `YT_CLIENT_ID` and `YT_CLIENT_SECRET` and needs a channel-specific `YT_REFRESH_TOKEN`, run [`scripts/yt_oauth.py`](./scripts/yt_oauth.py) (pure Python stdlib, supports local browser callback or `--manual` for cloud VMs):
+```bash
+# Local machine:
+python3 <skill-dir>/scripts/yt_oauth.py --client-id "$YT_CLIENT_ID" --client-secret "$YT_CLIENT_SECRET"
+
+# Cloud VM / headless:
+python3 <skill-dir>/scripts/yt_oauth.py --manual --client-id "$YT_CLIENT_ID" --client-secret "$YT_CLIENT_SECRET"
+```
+For full Google Cloud setup, Brand Account channel selection, and OAuth Playground steps, see [`references/OAUTH_SETUP.md`](./references/OAUTH_SETUP.md).
+
 ## Commands
 ```bash
 PY=~/.venvs/video-pipeline/bin/python

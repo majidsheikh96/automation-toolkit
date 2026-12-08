@@ -46,7 +46,8 @@ automation-toolkit/
     │   └── scripts/{build_voiceover.py, segment.py, clipcut.py, kb.py, render.py, segremap.py, thumbmake.py, qc/*}
     └── youtube-studio/
         ├── SKILL.md
-        └── scripts/yt_studio.py
+        ├── references/OAUTH_SETUP.md
+        └── scripts/{yt_studio.py, yt_oauth.py}
 ```
 
 ## Setup (Local or Cloud Agent)
@@ -75,6 +76,37 @@ Global install syncs selected skills into:
 - `~/.agents/skills/` (Codex / Gemini CLI / Cursor)
 - `~/.claude/skills/` (Claude Code)
 
-## Credentials (`.env` or Cloud Secret Vault)
+## Where to Get API Keys & Credentials
 
-See `.env.example` for variable names. You only need to configure the variables required by the skills you install. Never commit `.env` or OAuth token JSON files to Git.
+You only need to configure credentials for the skills you choose to install. Copy `.env.example` to `.env` (or add them to your cloud agent's secret vault). **Never commit `.env` or OAuth token JSON files to Git.**
+
+| Skill | Env Var(s) | Where to Get It | Notes |
+| :--- | :--- | :--- | :--- |
+| `elevenchimetts-tts` | `ELEVENCHIMETTS_API_KEY` | https://elevenchimetts.com *(Dashboard → API)* | Starter plan or higher for API access; Music/SFX/Image Studio is 0 credits |
+| `fazita` | `FAZITA_API_KEY` | https://fazita.com *(API / MCP settings)* | Streamable HTTP MCP endpoint: `https://fazita.com/api/mcp` |
+| `groq-whisper` | `GROQ_API_KEY` | https://console.groq.com/keys | Free tier available; used for `whisper-large-v3-turbo` |
+| `ai33-audio` | `AI33_API_KEY` | https://ai33.pro *(API Dashboard)* | OpenSpeaker (`https://api.ai33.pro`); optional `GROQ_API_KEY` for `--whisper-check` |
+| `youtube-studio` | `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN` | [Google Cloud Credentials](https://console.cloud.google.com/apis/credentials) + [YouTube Data API v3](https://console.cloud.google.com/apis/library/youtube.googleapis.com) + [YouTube Analytics API](https://console.cloud.google.com/apis/library/youtubeanalytics.googleapis.com) | See **YouTube Refresh Token** section below |
+| `stills-tool` | `STILLS_PROJECT`, `STILLS_WEBHOOK_URL`, `STILLS_ROOT_FOLDER_ID` *(optional)* | [Google Apps Script](https://script.google.com) & [Google Drive](https://drive.google.com) | Folder ID is the string after `/folders/` in your Drive URL |
+| `video-pipeline` | *None* | — | Local FFmpeg + Python venv only |
+| `hyperframes` / `-cli` / `-registry` | *None* | [Node.js](https://nodejs.org) | Uses `npx hyperframes` (requires Node.js) |
+
+### Generating `YT_REFRESH_TOKEN` for Any YouTube Channel
+
+You can reuse the **same** `YT_CLIENT_ID` and `YT_CLIENT_SECRET` across multiple channels and generate a separate `YT_REFRESH_TOKEN` per channel using the bundled stdlib script [`skills/youtube-studio/scripts/yt_oauth.py`](./skills/youtube-studio/scripts/yt_oauth.py):
+
+```bash
+# Local machine (auto-opens browser & captures redirect on http://localhost:8085):
+python3 skills/youtube-studio/scripts/yt_oauth.py \
+  --client-id "YOUR_CLIENT_ID" \
+  --client-secret "YOUR_CLIENT_SECRET"
+
+# Cloud VM / headless server (prints URL, you paste back the redirected URL or code):
+python3 skills/youtube-studio/scripts/yt_oauth.py --manual \
+  --client-id "YOUR_CLIENT_ID" \
+  --client-secret "YOUR_CLIENT_SECRET"
+```
+
+When Google asks you to sign in, pick the exact **YouTube Channel / Brand Account** you want to authorize. The script prints the verified channel name, channel ID, and `YT_REFRESH_TOKEN`.
+
+For full Google Cloud Console setup, Publishing the OAuth app (so tokens don't expire in 7 days), and the zero-script **OAuth 2.0 Playground** method (`https://developers.google.com/oauthplayground/`), see [`skills/youtube-studio/references/OAUTH_SETUP.md`](./skills/youtube-studio/references/OAUTH_SETUP.md).

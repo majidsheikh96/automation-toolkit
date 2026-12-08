@@ -41,6 +41,14 @@ bash setup.sh --skills <comma-separated-skills> --workspace /path/to/project
 
 ## 3. Configure `.env` / Secret Vault (Selected Skills Only)
 For any `MISSING` environment variables reported by `setup.sh`:
+- Share the exact website link where the user can get each missing key:
+  - `ELEVENCHIMETTS_API_KEY`: https://elevenchimetts.com (Dashboard → API)
+  - `FAZITA_API_KEY`: https://fazita.com (API / MCP settings)
+  - `GROQ_API_KEY`: https://console.groq.com/keys
+  - `AI33_API_KEY`: https://ai33.pro (API Dashboard)
+  - `YT_CLIENT_ID` / `YT_CLIENT_SECRET`: https://console.cloud.google.com/apis/credentials (enable YouTube Data API v3 + YouTube Analytics API)
+  - `YT_REFRESH_TOKEN`: If the user already has `YT_CLIENT_ID` and `YT_CLIENT_SECRET`, help them generate a channel-specific refresh token using `python3 skills/youtube-studio/scripts/yt_oauth.py` (or `--manual` on a cloud VM) — see `skills/youtube-studio/references/OAUTH_SETUP.md`.
+  - `STILLS_WEBHOOK_URL` / `STILLS_ROOT_FOLDER_ID` *(optional)*: https://script.google.com and https://drive.google.com
 - **Cloud Agents / VMs:** Prompt the user to provide/attach only those missing secrets in their secret vault (or credential cards as documented in each skill's `SKILL.md`), or write them into `~/.env` if the user prefers.
 - **Local Machines:** Copy `.env.example` to `.env` (or `~/.env`) and populate only the keys needed for the selected skills.
 - **Security:** Never print, log, or commit real API keys or OAuth tokens.
