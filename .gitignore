@@ -1,0 +1,27 @@
+# Secrets & OAuth tokens — NEVER commit
+.env
+.env.*
+!.env.example
+*client_secret*.json
+*token*.json
+*credentials*.json
+
+# Python & OS caches
+__pycache__/
+*.py[cod]
+*.pyo
+.venvs/
+venv/
+.DS_Store
+
+# Generated media, renders & archives
+*.mp4
+*.mov
+*.wav
+*.mp3
+*.m4a
+*.jpg
+*.jpeg
+*.png
+*.zip
+*.log
