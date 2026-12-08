@@ -53,8 +53,8 @@ automation-toolkit/
 ## Setup (Local or Cloud Agent)
 
 ### With an AI Agent
-Clone this repository and tell your agent: *"Set up automation-toolkit."*  
-The agent reads [AGENTS.md](./AGENTS.md), asks **which skills** you want to install, runs `setup.sh` for only those skills, and helps configure only the required `.env` / secret vault keys.
+Tell your agent: *"Clone https://github.com/majidsheikh96/automation-toolkit.git and set it up."*  
+The agent reads [AGENTS.md](./AGENTS.md), asks **which skills** you want to install (and which **YouTube channel alias** this project is for, if `youtube-studio` is selected), completes cloning and running `setup.sh`, and then prompts you to configure only the missing `.env` / secret vault keys (including `YT_REFRESH_TOKEN_<CHANNEL>`).
 
 ### Manual CLI Usage
 ```bash
@@ -63,6 +63,9 @@ bash setup.sh --list
 
 # Install specific skills only
 bash setup.sh --skills fazita,groq-whisper,video-pipeline
+
+# Install with a named YouTube channel alias (checks YT_REFRESH_TOKEN_TECH)
+bash setup.sh --skills youtube-studio,video-pipeline --yt-channel tech
 
 # Install all skills
 bash setup.sh --all

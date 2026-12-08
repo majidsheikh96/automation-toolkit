@@ -42,7 +42,14 @@ skill_env_vars() {
     hyperframes*)         echo "" ;;
     stills-tool)          echo "STILLS_PROJECT STILLS_WEBHOOK_URL STILLS_ROOT_FOLDER_ID" ;;
     video-pipeline)       echo "" ;;
-    youtube-studio)       echo "YT_CLIENT_ID YT_CLIENT_SECRET YT_REFRESH_TOKEN" ;;
+    youtube-studio)
+      if [ -n "$YT_CHANNEL_ARG" ]; then
+        NORM_CH="$(echo "$YT_CHANNEL_ARG" | tr '[:lower:]' '[:upper:]' | sed -E 's/[^A-Z0-9]+/_/g; s/^_+//; s/_+$//')"
+        echo "YT_CLIENT_ID YT_CLIENT_SECRET YT_REFRESH_TOKEN_${NORM_CH}"
+      else
+        echo "YT_CLIENT_ID YT_CLIENT_SECRET YT_REFRESH_TOKEN"
+      fi
+      ;;
     *)                    echo "" ;;
   esac
 }
@@ -84,6 +91,7 @@ Options:
   --all                  Install all skills
   --skills <a,b,c>       Install only the specified comma-separated skills
   --workspace <dir>      Install into <dir>/.agents/skills instead of global dirs
+  --yt-channel <alias>   Check YT_REFRESH_TOKEN_<ALIAS> for youtube-studio
   --skip-system          Skip system package checks (ffmpeg / fonts)
   -h, --help             Show this help message
 
@@ -98,6 +106,7 @@ EOF
 SELECT_ALL=0
 SKILLS_ARG=""
 WORKSPACE_DIR=""
+YT_CHANNEL_ARG="${YT_CHANNEL:-}"
 SKIP_SYSTEM=0
 
 while [ $# -gt 0 ]; do
@@ -106,6 +115,7 @@ while [ $# -gt 0 ]; do
     --all)         SELECT_ALL=1; shift ;;
     --skills)      SKILLS_ARG="${2:-}"; shift 2 ;;
     --workspace)   WORKSPACE_DIR="${2:-}"; shift 2 ;;
+    --yt-channel)  YT_CHANNEL_ARG="${2:-}"; shift 2 ;;
     --skip-system) SKIP_SYSTEM=1; shift ;;
     -h|--help)     usage; exit 0 ;;
     *)             echo "ERROR: Unknown option: $1" >&2; usage; exit 1 ;;
