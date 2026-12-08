@@ -15,7 +15,12 @@ Google OAuth2 `POST /token` requires all three values in the request body (not p
 If any are missing, emit `raw_secret` credential cards (`YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN`) and never print secrets or tokens.
 
 ### Generating `YT_REFRESH_TOKEN` for Any Channel
-If the user already has `YT_CLIENT_ID` and `YT_CLIENT_SECRET` and needs a channel-specific `YT_REFRESH_TOKEN`, run [`scripts/yt_oauth.py`](./scripts/yt_oauth.py) (pure Python stdlib, supports local browser callback or `--manual` for cloud VMs):
+If the user already has `YT_CLIENT_ID` and `YT_CLIENT_SECRET` and needs a channel-specific `YT_REFRESH_TOKEN`, offer either:
+1. **Google OAuth 2.0 Playground (browser):** https://developers.google.com/oauthplayground/
+   - Add `https://developers.google.com/oauthplayground` to Authorized redirect URIs in Google Cloud Console.
+   - Click ⚙ → **Use your own OAuth credentials** → enter `YT_CLIENT_ID` & `YT_CLIENT_SECRET`.
+   - Authorize scopes `https://www.googleapis.com/auth/youtube.force-ssl https://www.googleapis.com/auth/yt-analytics.readonly`, select the YouTube channel / Brand Account, and exchange code for `refresh_token`.
+2. **CLI script [`scripts/yt_oauth.py`](./scripts/yt_oauth.py)** (pure Python stdlib, supports local browser callback or `--manual` for cloud VMs):
 ```bash
 # Local machine:
 python3 <skill-dir>/scripts/yt_oauth.py --client-id "$YT_CLIENT_ID" --client-secret "$YT_CLIENT_SECRET"
@@ -23,7 +28,7 @@ python3 <skill-dir>/scripts/yt_oauth.py --client-id "$YT_CLIENT_ID" --client-sec
 # Cloud VM / headless:
 python3 <skill-dir>/scripts/yt_oauth.py --manual --client-id "$YT_CLIENT_ID" --client-secret "$YT_CLIENT_SECRET"
 ```
-For full Google Cloud setup, Brand Account channel selection, and OAuth Playground steps, see [`references/OAUTH_SETUP.md`](./references/OAUTH_SETUP.md).
+For full Google Cloud setup and troubleshooting, see [`references/OAUTH_SETUP.md`](./references/OAUTH_SETUP.md).
 
 ## Commands
 ```bash

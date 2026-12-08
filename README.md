@@ -93,8 +93,19 @@ You only need to configure credentials for the skills you choose to install. Cop
 
 ### Generating `YT_REFRESH_TOKEN` for Any YouTube Channel
 
-You can reuse the **same** `YT_CLIENT_ID` and `YT_CLIENT_SECRET` across multiple channels and generate a separate `YT_REFRESH_TOKEN` per channel using the bundled stdlib script [`skills/youtube-studio/scripts/yt_oauth.py`](./skills/youtube-studio/scripts/yt_oauth.py):
+You can reuse the **same** `YT_CLIENT_ID` and `YT_CLIENT_SECRET` across multiple channels and generate a separate `YT_REFRESH_TOKEN` per channel using either **Google OAuth 2.0 Playground** (browser-only, zero scripts) or the bundled `yt_oauth.py` script.
 
+#### Option 1: Google OAuth 2.0 Playground (Browser — No Script Needed)
+1. In [Google Cloud Credentials](https://console.cloud.google.com/apis/credentials), add `https://developers.google.com/oauthplayground` to **Authorized redirect URIs** of your Web OAuth Client.
+2. Open **Google OAuth 2.0 Playground**: https://developers.google.com/oauthplayground/
+3. Click the **Settings gear (⚙)** (top-right) → check **Use your own OAuth credentials** → enter your `YT_CLIENT_ID` and `YT_CLIENT_SECRET`.
+4. In **Step 1**, paste these scopes and click **Authorize APIs** (select the target YouTube channel / Brand Account):
+   ```text
+   https://www.googleapis.com/auth/youtube.force-ssl https://www.googleapis.com/auth/yt-analytics.readonly
+   ```
+5. In **Step 2**, click **Exchange authorization code for tokens** and copy **`refresh_token`** → save as `YT_REFRESH_TOKEN`.
+
+#### Option 2: Bundled CLI Script ([`yt_oauth.py`](./skills/youtube-studio/scripts/yt_oauth.py))
 ```bash
 # Local machine (auto-opens browser & captures redirect on http://localhost:8085):
 python3 skills/youtube-studio/scripts/yt_oauth.py \
@@ -107,6 +118,4 @@ python3 skills/youtube-studio/scripts/yt_oauth.py --manual \
   --client-secret "YOUR_CLIENT_SECRET"
 ```
 
-When Google asks you to sign in, pick the exact **YouTube Channel / Brand Account** you want to authorize. The script prints the verified channel name, channel ID, and `YT_REFRESH_TOKEN`.
-
-For full Google Cloud Console setup, Publishing the OAuth app (so tokens don't expire in 7 days), and the zero-script **OAuth 2.0 Playground** method (`https://developers.google.com/oauthplayground/`), see [`skills/youtube-studio/references/OAUTH_SETUP.md`](./skills/youtube-studio/references/OAUTH_SETUP.md).
+For full Google Cloud Console setup & troubleshooting (e.g., publishing the app so tokens don't expire after 7 days), see [`skills/youtube-studio/references/OAUTH_SETUP.md`](./skills/youtube-studio/references/OAUTH_SETUP.md).
