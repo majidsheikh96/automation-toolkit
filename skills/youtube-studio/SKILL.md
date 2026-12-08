@@ -8,9 +8,9 @@ Automates YouTube Data API v3 (`youtube.force-ssl`) and YouTube Analytics API (`
 
 ## Prerequisite Environment Variables (Raw Secrets)
 Google OAuth2 `POST /token` requires all three values in the request body (not proxy headers):
-- `YT_CLIENT_ID`
-- `YT_CLIENT_SECRET`
-- `YT_REFRESH_TOKEN`
+- `YT_CLIENT_ID` *(shared across all channels)*
+- `YT_CLIENT_SECRET` *(shared across all channels)*
+- `YT_REFRESH_TOKEN` *(default channel)* — or `YT_REFRESH_TOKEN_<CHANNEL>` when managing multiple channels with `--channel <name>` (or `YT_CHANNEL=<name>`).
 
 If any are missing, emit `raw_secret` credential cards (`YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN`) and never print secrets or tokens.
 
@@ -35,8 +35,9 @@ For full Google Cloud setup and troubleshooting, see [`references/OAUTH_SETUP.md
 PY=~/.venvs/video-pipeline/bin/python
 CLI=<skill-dir>/scripts/yt_studio.py
 
-# Inspect channel stats and latest uploads
+# Inspect channel stats and latest uploads (pass --channel <name> for multi-channel setups)
 $PY $CLI status --limit 10
+$PY $CLI --channel tech status --limit 10
 
 # Preview metadata + schedule payload without modifying YouTube
 $PY $CLI apply <VIDEO_ID> ./publish.md --next-slot --dry-run

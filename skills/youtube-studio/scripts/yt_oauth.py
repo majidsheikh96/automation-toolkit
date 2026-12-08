@@ -20,6 +20,7 @@ import argparse
 import http.server
 import json
 import os
+import re
 import sys
 import urllib.error
 import urllib.parse
@@ -144,6 +145,11 @@ def main():
         help="Headless/cloud mode: print auth URL and paste redirected URL or code",
     )
     ap.add_argument("--no-browser", action="store_true", help="Do not auto-open browser")
+    ap.add_argument(
+        "--channel",
+        default="",
+        help="Optional channel alias to print YT_REFRESH_TOKEN_<CHANNEL>=...",
+    )
     args = ap.parse_args()
 
     if not args.client_id or not args.client_secret:
@@ -179,10 +185,14 @@ def main():
         )
 
     ch_id, ch_title = fetch_channel_info(access_token)
+    env_var = "YT_REFRESH_TOKEN"
+    if args.channel.strip():
+        norm = re.sub(r"[^A-Za-z0-9]+", "_", args.channel.strip()).strip("_").upper()
+        env_var = f"YT_REFRESH_TOKEN_{norm}"
     print("\n=== YouTube OAuth Refresh Token Generated ===")
     if ch_title or ch_id:
         print(f"Channel: {ch_title} ({ch_id})")
-    print(f"YT_REFRESH_TOKEN={refresh_token}")
+    print(f"{env_var}={refresh_token}")
     print("\nStore this in your .env or cloud secret vault. Never commit it to Git.")
 
 

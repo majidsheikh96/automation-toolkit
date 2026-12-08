@@ -116,6 +116,9 @@ python3 skills/youtube-studio/scripts/yt_oauth.py \
 python3 skills/youtube-studio/scripts/yt_oauth.py --manual \
   --client-id "YOUR_CLIENT_ID" \
   --client-secret "YOUR_CLIENT_SECRET"
+# Multi-channel: pass --channel <alias> to print YT_REFRESH_TOKEN_<ALIAS> and target it later:
+python3 skills/youtube-studio/scripts/yt_oauth.py --channel tech
+python3 skills/youtube-studio/scripts/yt_studio.py --channel tech status
 ```
 
-For full Google Cloud Console setup & troubleshooting (e.g., publishing the app so tokens don't expire after 7 days), see [`skills/youtube-studio/references/OAUTH_SETUP.md`](./skills/youtube-studio/references/OAUTH_SETUP.md).
+For full Google Cloud Console setup, multi-channel naming, and troubleshooting (e.g., publishing the app so tokens don't expire after 7 days), see [`skills/youtube-studio/references/OAUTH_SETUP.md`](./skills/youtube-studio/references/OAUTH_SETUP.md).

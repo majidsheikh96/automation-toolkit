@@ -73,6 +73,32 @@ python3 <skill-dir>/scripts/yt_oauth.py --manual \
 
 ---
 
+## Multiple Channels Setup
+
+You only need **one** `YT_CLIENT_ID` and `YT_CLIENT_SECRET`. Generate a separate refresh token per channel (selecting each channel / Brand Account during OAuth) and store them as named environment variables:
+
+```env
+YT_CLIENT_ID=...
+YT_CLIENT_SECRET=...
+
+YT_REFRESH_TOKEN=...            # default channel (optional)
+YT_REFRESH_TOKEN_TECH=...       # --channel tech
+YT_REFRESH_TOKEN_HISTORY=...    # --channel history
+```
+
+Generate a named token directly with `yt_oauth.py`:
+```bash
+python3 <skill-dir>/scripts/yt_oauth.py --channel tech
+```
+
+Then target any channel in `yt_studio.py` using `--channel <name>` (or `YT_CHANNEL=<name>`):
+```bash
+~/.venvs/video-pipeline/bin/python <skill-dir>/scripts/yt_studio.py --channel tech status
+~/.venvs/video-pipeline/bin/python <skill-dir>/scripts/yt_studio.py --channel history apply <VIDEO_ID> publish.md --next-slot
+```
+
+---
+
 ## Troubleshooting
 - **No `refresh_token` returned:** Revoke previous access for your app at https://myaccount.google.com/permissions and re-run `yt_oauth.py` (it passes `prompt=consent` + `access_type=offline`).
 - **`invalid_grant` after 7 days:** Your Google Cloud OAuth Consent Screen is still in **Testing** mode. Publish the app (or re-authorize).

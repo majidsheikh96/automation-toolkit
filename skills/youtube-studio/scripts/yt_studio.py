@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """YouTube Data API v3 & Analytics API CLI.
-Reads YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN from environment.
+Reads YT_CLIENT_ID, YT_CLIENT_SECRET, and YT_REFRESH_TOKEN (or YT_REFRESH_TOKEN_<CHANNEL>
+when --channel <name> / YT_CHANNEL is set) from environment.
 
 Usage:
-  ~/.venvs/video-pipeline/bin/python pipeline/yt_studio.py status [--limit 10]
-  ~/.venvs/video-pipeline/bin/python pipeline/yt_studio.py apply <video_id> <publish_md> [--next-slot | --schedule ISO_UTC | --keep-privacy] [--thumbnail PATH] [--dry-run]
-  ~/.venvs/video-pipeline/bin/python pipeline/yt_studio.py analytics [--start YYYY-MM-DD] [--end YYYY-MM-DD]
+  ~/.venvs/video-pipeline/bin/python scripts/yt_studio.py [--channel NAME] status [--limit 10]
+  ~/.venvs/video-pipeline/bin/python scripts/yt_studio.py [--channel NAME] apply <video_id> <publish_md> [--next-slot | --schedule ISO_UTC | --keep-privacy] [--thumbnail PATH] [--dry-run]
+  ~/.venvs/video-pipeline/bin/python scripts/yt_studio.py [--channel NAME] analytics [--start YYYY-MM-DD] [--end YYYY-MM-DD]
 """
 import argparse
 import datetime as dt
@@ -44,11 +45,20 @@ LANG_MAP = {
 }
 
 
-def get_access_token():
+def refresh_token_env_name(channel=None):
+    ch = (channel or os.environ.get("YT_CHANNEL", "")).strip()
+    if not ch:
+        return "YT_REFRESH_TOKEN"
+    norm = re.sub(r"[^A-Za-z0-9]+", "_", ch).strip("_").upper()
+    return f"YT_REFRESH_TOKEN_{norm}"
+
+
+def get_access_token(channel=None):
     cid = os.environ.get("YT_CLIENT_ID", "").strip()
     csec = os.environ.get("YT_CLIENT_SECRET", "").strip()
-    rtok = os.environ.get("YT_REFRESH_TOKEN", "").strip()
-    missing = [k for k, v in [("YT_CLIENT_ID", cid), ("YT_CLIENT_SECRET", csec), ("YT_REFRESH_TOKEN", rtok)] if not v]
+    rtok_var = refresh_token_env_name(channel)
+    rtok = os.environ.get(rtok_var, "").strip()
+    missing = [k for k, v in [("YT_CLIENT_ID", cid), ("YT_CLIENT_SECRET", csec), (rtok_var, rtok)] if not v]
     if missing:
         raise RuntimeError(f"Missing required environment variables: {', '.join(missing)}")
     r = requests.post(
@@ -134,7 +144,7 @@ def parse_publish_md(path):
 
 
 def cmd_status(args):
-    hdr = api_headers(get_access_token())
+    hdr = api_headers(get_access_token(args.channel))
     ch = requests.get(
         f"{YT_API}/channels",
         headers=hdr,
@@ -183,7 +193,7 @@ def cmd_status(args):
 
 def cmd_apply(args):
     meta = parse_publish_md(args.publish_md)
-    hdr = api_headers(get_access_token())
+    hdr = api_headers(get_access_token(args.channel))
 
     cur_r = requests.get(
         f"{YT_API}/videos",
@@ -305,7 +315,7 @@ def cmd_apply(args):
 
 
 def cmd_analytics(args):
-    hdr = api_headers(get_access_token())
+    hdr = api_headers(get_access_token(args.channel))
     end_d = args.end or dt.date.today().isoformat()
     start_d = args.start or (dt.date.today() - dt.timedelta(days=28)).isoformat()
 
@@ -358,6 +368,11 @@ def cmd_analytics(args):
 
 def main():
     p = argparse.ArgumentParser(description="YouTube Data & Analytics CLI")
+    p.add_argument(
+        "--channel",
+        default="",
+        help="Optional channel alias to use YT_REFRESH_TOKEN_<CHANNEL> (also reads YT_CHANNEL env var)",
+    )
     sub = p.add_subparsers(dest="cmd", required=True)
 
     ps = sub.add_parser("status", help="List channel summary and latest uploads")
